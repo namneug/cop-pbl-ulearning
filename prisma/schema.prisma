@@ -1,0 +1,278 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model University {
+  id        String   @id @default(cuid())
+  name      String
+  shortName String
+  users     User[]
+}
+
+model User {
+  id           String      @id @default(cuid())
+  studentId    String      @unique
+  name         String
+  email        String      @unique
+  password     String
+  role         String      @default("student")
+  avatar       String?
+  universityId String
+  university   University  @relation(fields: [universityId], references: [id])
+  posts        Post[]
+  comments     Comment[]
+  postLikes    PostLike[]
+  resources    Resource[]
+  tasks        Task[]      @relation("TaskAssignee")
+  submissions          Submission[]          @relation("SubmissionSubmitter")
+  ideas                Idea[]                @relation("IdeaAuthor")
+  innovationProposals  InnovationProposal[]  @relation("ProposalAuthor")
+  innovations          Innovation[]          @relation("InnovationAuthor")
+  innovationVotes      InnovationVote[]      @relation("InnovationVoter")
+  innovationComments   InnovationComment[]   @relation("InnovationCommenter")
+  assessmentResponses  AssessmentResponse[]  @relation("AssessmentRespondent")
+  notifications        Notification[]
+  createdAt            DateTime              @default(now())
+}
+
+model Community {
+  id          String            @id @default(cuid())
+  name        String
+  description String?
+  posts       Post[]
+  members     CommunityMember[]
+  createdAt   DateTime          @default(now())
+}
+
+model CommunityMember {
+  id          String   @id @default(cuid())
+  userId      String
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+  role        String    @default("member")
+  joinedAt    DateTime  @default(now())
+}
+
+model Post {
+  id          String     @id @default(cuid())
+  title       String
+  content     String
+  authorId    String
+  author      User       @relation(fields: [authorId], references: [id])
+  communityId String
+  community   Community  @relation(fields: [communityId], references: [id])
+  category    String     @default("general")
+  attachments String?
+  comments    Comment[]
+  postLikes   PostLike[]
+  likes       Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model PostLike {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+  postId String
+  post   Post   @relation(fields: [postId], references: [id])
+
+  @@unique([userId, postId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  name        String
+  description String
+  status      String          @default("planning")
+  startDate   DateTime?
+  endDate     DateTime?
+  progress    Int             @default(0)
+  ownerId     String
+  members     ProjectMember[]
+  tasks       Task[]
+  submissions Submission[]
+  milestones            Milestone[]
+  innovationProposals   InnovationProposal[]
+  innovations           Innovation[]
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+}
+
+model ProjectMember {
+  id        String  @id @default(cuid())
+  userId    String
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+  role      String  @default("member")
+}
+
+model Task {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  status      String   @default("todo")
+  priority    String   @default("medium")
+  assigneeId  String?
+  assignee    User?    @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  dueDate     DateTime?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Milestone {
+  id        String   @id @default(cuid())
+  title     String
+  dueDate   DateTime
+  completed Boolean  @default(false)
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+}
+
+model Submission {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  fileUrl     String?
+  version     Int      @default(1)
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  submitterId String
+  submitter   User     @relation("SubmissionSubmitter", fields: [submitterId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Idea {
+  id        String   @id @default(cuid())
+  content   String
+  color     String   @default("yellow")
+  category  String   @default("general")
+  authorId  String
+  author    User     @relation("IdeaAuthor", fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model InnovationProposal {
+  id                String   @id @default(cuid())
+  title             String
+  problem           String
+  approach          String
+  targetGroup       String
+  expectedOutcome   String
+  resources         String
+  timeline          String
+  status            String   @default("draft")
+  projectId         String?
+  project           Project? @relation(fields: [projectId], references: [id])
+  authorId          String
+  author            User     @relation("ProposalAuthor", fields: [authorId], references: [id])
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Innovation {
+  id               String              @id @default(cuid())
+  title            String
+  description      String
+  category         String
+  imageUrl         String?
+  videoUrl         String?
+  projectId        String?
+  project          Project?            @relation(fields: [projectId], references: [id])
+  authorId         String
+  author           User                @relation("InnovationAuthor", fields: [authorId], references: [id])
+  votes            Int                 @default(0)
+  innovationVotes  InnovationVote[]
+  showcaseComments InnovationComment[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+}
+
+model InnovationVote {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation("InnovationVoter", fields: [userId], references: [id])
+  innovationId String
+  innovation   Innovation @relation(fields: [innovationId], references: [id])
+  createdAt    DateTime   @default(now())
+
+  @@unique([userId, innovationId])
+}
+
+model InnovationComment {
+  id           String     @id @default(cuid())
+  content      String
+  authorId     String
+  author       User       @relation("InnovationCommenter", fields: [authorId], references: [id])
+  innovationId String
+  innovation   Innovation @relation(fields: [innovationId], references: [id])
+  createdAt    DateTime   @default(now())
+}
+
+model Assessment {
+  id        String               @id @default(cuid())
+  type      String
+  title     String
+  items     String
+  responses AssessmentResponse[]
+  createdAt DateTime             @default(now())
+}
+
+model AssessmentResponse {
+  id           String     @id @default(cuid())
+  assessmentId String
+  assessment   Assessment @relation(fields: [assessmentId], references: [id])
+  respondentId String
+  respondent   User       @relation("AssessmentRespondent", fields: [respondentId], references: [id])
+  targetId     String?
+  scores       String
+  comment      String?
+  createdAt    DateTime   @default(now())
+
+  @@unique([assessmentId, respondentId, targetId])
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  type        String
+  url         String?
+  fileUrl     String?
+  category    String   @default("general")
+  uploaderId  String
+  uploader    User     @relation(fields: [uploaderId], references: [id])
+  downloads   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      String
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+}

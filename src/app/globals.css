@@ -2,26 +2,82 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: 37 38% 93%;
+    --foreground: 36 6% 17%;
+    --card: 0 0% 100%;
+    --card-foreground: 36 6% 17%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 36 6% 17%;
+    --primary: 27 74% 41%;
+    --primary-foreground: 40 38% 96%;
+    --secondary: 40 18% 88%;
+    --secondary-foreground: 36 6% 17%;
+    --muted: 40 18% 90%;
+    --muted-foreground: 36 3% 41%;
+    --accent: 40 18% 88%;
+    --accent-foreground: 36 6% 17%;
+    --destructive: 0 72% 51%;
+    --border: 40 13% 82%;
+    --input: 40 13% 82%;
+    --ring: 27 74% 41%;
+    --radius: 0.5rem;
+    --chart-1: 27 74% 41%;
+    --chart-2: 36 30% 55%;
+    --chart-3: 40 20% 65%;
+    --chart-4: 20 40% 50%;
+    --chart-5: 15 50% 45%;
+    --sidebar: 45 29% 91%;
+    --sidebar-foreground: 36 6% 17%;
+    --sidebar-primary: 27 74% 41%;
+    --sidebar-primary-foreground: 40 38% 96%;
+    --sidebar-accent: 40 18% 88%;
+    --sidebar-accent-foreground: 36 6% 17%;
+    --sidebar-border: 40 13% 82%;
+    --sidebar-ring: 27 74% 41%;
+  }
+
+  .dark {
+    --background: 36 6% 16%;
+    --foreground: 40 22% 89%;
+    --card: 34 7% 20%;
+    --card-foreground: 40 22% 89%;
+    --popover: 34 7% 20%;
+    --popover-foreground: 40 22% 89%;
+    --primary: 24 55% 62%;
+    --primary-foreground: 36 6% 16%;
+    --secondary: 34 7% 25%;
+    --secondary-foreground: 40 22% 89%;
+    --muted: 34 7% 25%;
+    --muted-foreground: 40 4% 59%;
+    --accent: 34 7% 25%;
+    --accent-foreground: 40 22% 89%;
+    --destructive: 0 63% 31%;
+    --border: 24 4% 28%;
+    --input: 24 4% 28%;
+    --ring: 24 55% 62%;
+    --chart-1: 24 55% 62%;
+    --chart-2: 36 20% 50%;
+    --chart-3: 40 15% 55%;
+    --chart-4: 20 30% 45%;
+    --chart-5: 15 40% 40%;
+    --sidebar: 20 5% 13%;
+    --sidebar-foreground: 40 22% 89%;
+    --sidebar-primary: 24 55% 62%;
+    --sidebar-primary-foreground: 40 22% 89%;
+    --sidebar-accent: 34 7% 25%;
+    --sidebar-accent-foreground: 40 22% 89%;
+    --sidebar-border: 24 4% 28%;
+    --sidebar-ring: 24 55% 62%;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
